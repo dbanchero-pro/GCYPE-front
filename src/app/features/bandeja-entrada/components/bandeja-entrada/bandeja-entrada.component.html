@@ -1,0 +1,170 @@
+<div class="row">
+    <div [ngClass]="colFiltro" class="sidebar">
+        <app-filtro titleBtn="Buscar" (evFilter)="actualizarFiltrosYBuscar()" (evCollapse)="aplicarColapso()"
+            class="filter">
+            <div [formGroup]="form">
+                <app-filtro-organismo formControlName="organismo" (cambioFiltro)="actualizarFiltrosYBuscar()"
+                    (limpiarFiltro)="actualizarFiltrosYBuscar()"></app-filtro-organismo>
+
+                <div class="form-group">
+                    <label for="idTipoCompra" class="col-form-label">Tipo de compra</label>
+                    <select id="idTipoCompra" class="form-control" formControlName="idTipoCompra"
+                        (change)="onTipoCompraChange()">
+                        <option value="">Todos los tipos</option>
+                        <option *ngFor="let t of tiposCompra" [value]="t.id">{{ t.id }} - {{ t.descTipoCompra }}</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="idSubtipoCompra" class="col-form-label">Subtipo de compra</label>
+                    <select id="idSubtipoCompra" class="form-control" formControlName="idSubtipoCompra">
+                        <option value="">Todos los subtipos</option>
+                        <option *ngFor="let st of subtiposCompra" [value]="st.idSubtipoCompra">
+                            {{ st.idSubtipoCompra }} - {{ st.descSubtipoCompra }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group" [class.field-error]="form.get('nroAnioCompra')?.invalid && form.get('nroAnioCompra')?.touched">
+                    <label for="nroAnioCompra" class="col-form-label">N°/año compra</label>
+                    <input id="nroAnioCompra" class="form-control" type="text" formControlName="nroAnioCompra" />
+                    <small class="texto-error" [style.visibility]="form.get('nroAnioCompra')?.invalid && form.get('nroAnioCompra')?.touched ? 'visible' : 'hidden'">
+                        Formato esperado: año/número.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-form-label">Ítem / Artículo</label>
+                    <div class="input-group">
+                        <select class="custom-select col-4" formControlName="tipoBusquedaItem">
+                            <option value="item">Ítem</option>
+                            <option value="articulo">Artículo</option>
+                        </select>
+                        <input class="form-control col-8" type="text" formControlName="textoItem"
+                            placeholder="Número o descripción" />
+                    </div>
+                    <small class="form-text text-muted">
+                        Según la opción seleccionada, escriba el número o la descripción para filtrar.
+                    </small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="nroProceso" class="col-form-label">N° proceso</label>
+                        <input id="nroProceso" type="number" class="form-control" formControlName="nroProceso" min="1" />
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="estado" class="col-form-label">Estado</label>
+                        <select id="estado" class="form-control" formControlName="estado">
+                            <option value="">Todos los estados</option>
+                            <option *ngFor="let e of estados" [value]="e">{{ e }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row acciones-filtro">
+                    <div class="clean-filter col-6">
+                        <button type="button" class="btn btn-link p-0" (click)="nuevaConsulta()">Nueva consulta</button>
+                    </div>
+                    <div class="descargar-resultado col-6 text-right">
+                        <button type="button" class="btn btn-link p-0" (click)="descargarExcel()"
+                            *ngIf="seguridad.tienePermiso('GC_GESTION_USU.IMPRESION')">
+                            <span class="fa fa-file-excel-o"></span> Descargar a Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </app-filtro>
+    </div>
+
+    <div [ngClass]="colTabla" class="bandeja-resultados">
+        <app-cabezal-consulta [totalItems]="total" [listaOrden]="listaOrden" [columnaOrden]="parametros.sort"
+            [orden]="parametros.order" (orderChange)="cambioOrden($event)" (sortChange)="cambioColumnaOrden($event)">
+        </app-cabezal-consulta>
+
+        <div *ngIf="mensajeSinResultados" class="alert alert-info" role="status">{{ mensajeSinResultados }}</div>
+
+        <div *ngFor="let proceso of procesosPagina" class="card proceso-card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap">
+                    <div class="etiquetas">
+                        <div class="dato">
+                            <span class="etiqueta">N° Proceso:</span>
+                            <span class="valor">{{ proceso.nroProceso }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Estado:</span>
+                            <span class="valor">{{ proceso.estado }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Organismo comprador:</span>
+                            <span class="valor">{{ organismoDescripcion(proceso) }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Tipo de compra:</span>
+                            <span class="valor">{{ textoTipoCompra(proceso) }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">N°/año compra:</span>
+                            <span class="valor">{{ proceso.anioCompra }}/{{ proceso.numeroCompra }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Fondos rotatorios:</span>
+                            <span class="valor">{{ proceso.fondosRotatorios ? 'Sí' : 'No' }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Interrelación SIIF:</span>
+                            <span class="valor">{{ proceso.interrelacionSiif ? 'Sí' : 'No' }}</span>
+                        </div>
+                        <div class="dato">
+                            <span class="etiqueta">Identificador PAC:</span>
+                            <span class="valor">{{ proceso.identificadorPac ? 'Sí' : 'No' }}</span>
+                        </div>
+                    </div>
+
+                    <app-boton-accion class="acciones-proceso" [acciones]="accionesPorProceso()"></app-boton-accion>
+                </div>
+            </div>
+
+            <app-grupo-colapsable titulo="Ítems asociados" ariaLabel="Ítems del proceso" class="mb-0">
+                <div contenido class="table-responsive mb-0">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Estructura</th>
+                                <th>Cantidad</th>
+                                <th>Unidad de medida</th>
+                                <th class="text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of itemsPagina(proceso)">
+                                <td>{{ item.nroItem }} - {{ item.descripcionArticulo }} <span *ngIf="item.codigoArticulo">({{ item.codigoArticulo }})</span></td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>{{ item.unidadMedida }}</td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-link p-0" (click)="verItem(proceso, item)">
+                                        <em class="fa fa-eye mr-1"></em> Ver
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="px-2 py-2">
+                        <app-paginado [totalItems]="proceso.items.length"
+                            [itemsPorPagina]="itemsPorPaginaProceso(proceso.nroProceso)"
+                            [paginaActual]="paginaItemsActual(proceso.nroProceso)"
+                            (cambioPagina)="cambiarPaginaItems(proceso.nroProceso, $event)"
+                            (cambioItemsPorPagina)="cambiarItemsPorPagina(proceso.nroProceso, $event)">
+                        </app-paginado>
+                    </div>
+                </div>
+            </app-grupo-colapsable>
+        </div>
+
+        <app-paginado [totalItems]="total" [itemsPorPagina]="parametros.tamanoPagina"
+            [paginaActual]="parametros.pagina + 1" (cambioPagina)="cambioPagina($event)"
+            (cambioItemsPorPagina)="cambioPorPagina($event)">
+        </app-paginado>
+    </div>
+</div>

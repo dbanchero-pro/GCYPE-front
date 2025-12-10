@@ -1,0 +1,43 @@
+.sidebar {
+    min-width: 280px;
+}
+
+.bandeja-resultados {
+    .proceso-card {
+        border: 1px solid #e3e6ed;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .etiquetas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 0.35rem 1rem;
+        min-width: 320px;
+    }
+
+    .dato {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .etiqueta {
+        font-size: 0.75rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .valor {
+        font-weight: 600;
+        color: #1f2937;
+        word-break: break-word;
+    }
+}
+
+.acciones-filtro {
+    margin-top: 1rem;
+}
+
+.acciones-proceso {
+    min-width: 200px;
+}

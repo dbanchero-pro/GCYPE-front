@@ -1,0 +1,25 @@
+<!-- Pestañas -->
+ <div class="tabs-wrapper">
+    <ul class="nav nav-tabs" role="tablist" aria-label="Pestañas">
+        <li class="nav-item" role="presentation" *ngFor="let tab of tabs?.toArray(); let i = index; trackBy: tabId">
+            <a  role="tab" [id]="tabId(i)" #primerTab class="nav-link cursor-pointer" [class.active]="selectedIndex == i"
+                aria-current="page" (click)="cambiarTab(i)" (keydown.enter)="cambiarTab(i)"
+                tabindex="0">{{ tab.titulo }}</a>
+        </li>
+    </ul>
+</div>
+<!-- Panels -->
+<div class="tab-container">
+<div *ngFor="let tab of tabs?.toArray(); let i = index; trackBy: tabId"
+    class="w-100 nav-item border border-top-0 p-2 tab-internal pt-4" 
+    role="tabpanel" [id]="panelId(i)"
+    [attr.aria-labelledby]="tabId(i)" [hidden]="selectedIndex !== i"
+       [ngClass]="classTab" >
+        <!-- Lazy mount: solo renderiza cuando el tab se activó al menos una vez -->
+        <ng-container *ngIf="estaCargado(i)">
+            <ng-container *ngTemplateOutlet="tab.tpl"></ng-container>
+        </ng-container>
+  
+</div>
+
+</div>
